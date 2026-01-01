@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Industry Safety</title>
+<style>
+body { font-family: Arial; background:#1f1f1f; color:white; text-align:center; margin:0; padding:0; }
+h1 { background:#1abc9c; padding:20px; margin:0; font-size:2em; }
+.container { display:flex; flex-wrap:wrap; justify-content:center; padding:20px; }
+.card { margin:15px; padding:25px; border-radius:15px; font-size:1.2em; width:200px; text-align:center;
+        box-shadow:0 4px 8px rgba(0,0,0,0.4); transition:transform 0.2s; }
+.card:hover { transform:scale(1.05); }
+.status { font-weight:bold; font-size:1.3em; padding:10px; border-radius:10px; display:inline-block; width:430px; }
+</style>
+</head>
+<body>
+<h1>Smart Industry Safety Dashboard</h1>
+<div class="container">
+  <div class="card" id="tempCard">🌡 Temperature: -- °C</div>
+  <div class="card" id="humCard">💧 Humidity: -- %</div>
+  <div class="card" id="gasCard">⛽ Gas Level: --</div>
+  <div class="card" id="noiseCard">🔊 Noise Level: --</div>
+  <div class="card" id="flameCard">🔥 Flame Detected: --</div>
+  <div class="card status" id="statusCard">Overall Status: --</div>
+</div>
+
+<script>
+function updateDashboard() {
+  // Ambil URL parameter dari ESP32
+  const params = new URLSearchParams(window.location.search);
+  const temp = params.get("temp") || "--";
+  const hum = params.get("hum") || "--";
+  const gas = params.get("gas") || "--";
+  const noise = params.get("noise") || "--";
+  const flame = params.get("flame") || "--";
+
+  document.getElementById("tempCard").innerHTML = "🌡 Temperature: " + temp + " °C";
+  document.getElementById("humCard").innerHTML = "💧 Humidity: " + hum + " %";
+  document.getElementById("gasCard").innerHTML = "⛽ Gas Level: " + gas;
+  document.getElementById("noiseCard").innerHTML = "🔊 Noise Level: " + noise;
+  document.getElementById("flameCard").innerHTML = "🔥 Flame Detected: " + (flame=="1"?"YES":"NO");
+
+  let status = "SAFE";
+  if (parseInt(gas) > 2500 || flame=="1") status = "ALERT";
+  const color = (status=="SAFE") ? "#2ecc71" : "#e74c3c";
+  const statusCard = document.getElementById("statusCard");
+  statusCard.innerHTML = "Overall Status: " + status;
+  statusCard.style.background = color;
+}
+setInterval(updateDashboard, 1000); // refresh setiap 1 detik
+updateDashboard();
+</script>
+</body>
+</html>
